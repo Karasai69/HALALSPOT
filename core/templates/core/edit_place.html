@@ -1,0 +1,15 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Редактирование: {{ place.title }} — HalalSpot{% endblock %}
+
+{% block content %}
+    <h1>Редактировать заведение</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <br>
+        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+        <a href="{% url 'core:place_detail' place.pk %}" class="btn btn-secondary">Отмена</a>
+    </form>
+{% endblock %}

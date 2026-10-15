@@ -1,0 +1,17 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Удаление: {{ place.title }} — HalalSpot{% endblock %}
+
+{% block content %}
+    <h1>Удаление заведения</h1>
+    
+    <div style="background: #f8d7da; color: #842029; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #f5c2c7;">
+        Вы уверены, что хотите навсегда удалить заведение <strong>«{{ place.title }}»</strong>? Это действие невозможно отменить.
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Да, удалить</button>
+        <a href="{% url 'core:place_detail' place.pk %}" class="btn btn-secondary">Отмена</a>
+    </form>
+{% endblock %}

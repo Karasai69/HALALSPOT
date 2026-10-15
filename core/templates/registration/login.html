@@ -1,0 +1,35 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Вход — HalalSpot{% endblock %}
+
+{% block content %}
+    <div style="max-width: 400px; margin: 40px auto; background: var(--card-bg); padding: 32px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+        <h2 style="margin-top: 0; margin-bottom: 24px; font-size: 24px; text-align: center;">Войти в аккаунт</h2>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div style="background-color: #fef2f2; color: #991b1b; padding: 10px 14px; border-radius: 8px; font-size: 14px; margin-bottom: 16px;">
+                    Неверное имя пользователя или пароль.
+                </div>
+            {% endif %}
+
+            <div style="margin-bottom: 16px;">
+                <label style="margin-top: 0;">Имя пользователя:</label>
+                <input type="text" name="username" placeholder="Введите ваш логин" required autofocus>
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <label style="margin-top: 0;">Пароль:</label>
+                <input type="password" name="password" placeholder="Введите ваш пароль" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 15px;">Войти</button>
+        </form>
+
+        <p style="margin-top: 24px; font-size: 14px; text-align: center; color: var(--text-muted); margin-bottom: 0;">
+            Нет аккаунта? <a href="{% url 'core:signup' %}" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">Зарегистрироваться</a>
+        </p>
+    </div>
+{% endblock %}
