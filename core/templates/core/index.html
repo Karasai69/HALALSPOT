@@ -1,165 +1,235 @@
 {% extends 'core/base.html' %}
+{% load place_tags %}
 
 {% block title %}HalalSpot — Каталог Халяль заведений Алматы{% endblock %}
 
+{% block hero %}
+<!-- Жёлтый баннер «Наурыз»: заголовок, поиск и плитки категорий -->
+<section style="background: var(--sun);">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; display: flex; gap: 40px; align-items: center; flex-wrap: wrap;">
+
+        <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 20px;">
+            <h1 style="margin: 0; font-size: 60px; line-height: 1.02; font-weight: 900; letter-spacing: -1.5px; color: var(--ink);">
+                Дастархан<br>жайылды!
+            </h1>
+            <p style="margin: 0; font-size: 18px; line-height: 1.55; font-weight: 500; color: var(--ink); max-width: 520px;">
+                Халяль-кафе, мечети и магазины Алматы в одном месте. Все с сертификатом ДУМК.
+            </p>
+
+            <!-- Форма поиска (с поддержкой AJAX) -->
+            <div style="position: relative; max-width: 620px;">
+                <form method="get" action="{% url 'core:index' %}" style="display: flex; gap: 8px; padding: 8px; border-radius: 999px; background: #ffffff; border: 2px solid var(--ink); flex-wrap: wrap;">
+                    <label for="ajax-search-input" style="flex: 1 1 220px; display: flex; align-items: center; gap: 10px; padding-left: 14px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B5640" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                        <input type="text" id="ajax-search-input" name="q" value="{{ query|default:'' }}" placeholder="Бешбармак, мешіт, дүкен..." autocomplete="off"
+                               style="border: 0; padding: 10px 0; box-shadow: none; font-size: 16px; background: transparent;">
+                    </label>
+                    {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+                    {% if sort_by %}<input type="hidden" name="sort" value="{{ sort_by }}">{% endif %}
+                    <button type="submit" class="btn btn-red" style="padding: 12px 28px; font-size: 15px;">Іздеу</button>
+                </form>
+
+                <!-- Контейнер для выпадающих AJAX-результатов -->
+                <div id="ajax-search-results" style="position: absolute; top: 100%; left: 0; right: 0; background: #ffffff; border-radius: 18px; margin-top: 8px; box-shadow: var(--shadow-md); z-index: 100; max-height: 350px; overflow-y: auto; display: none; border: 2px solid var(--border-color);"></div>
+            </div>
+        </div>
+
+        <!-- Плитки категорий -->
+        <div style="flex: 1 1 340px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+            {% for cat in categories %}
+                <a href="{% url 'core:index' %}?category={{ cat.id }}"
+                   style="padding: 22px; border-radius: 24px; text-decoration: none; display: flex; flex-direction: column; gap: 4px;
+                   {% if 'Мечет' in cat.name %}background: var(--red); color: #ffffff;
+                   {% elif 'Ресторан' in cat.name or 'кафе' in cat.name %}background: var(--teal); color: #ffffff;
+                   {% else %}background: #ffffff; color: var(--ink);{% endif %}">
+                    <b style="font-size: 40px; font-weight: 900; line-height: 1.1;">{{ cat.places.count }}</b>
+                    <span style="font-weight: 700; font-size: 15px;">
+                        {% if 'Мечет' in cat.name %}Мешіттер{% elif 'Ресторан' in cat.name or 'кафе' in cat.name %}Кафелер{% elif 'Магазин' in cat.name %}Дүкендер{% else %}{{ cat.name }}{% endif %}
+                    </span>
+                    <span style="font-size: 12px; opacity: 0.85;">{{ cat.name }}</span>
+                </a>
+            {% endfor %}
+            <a href="{% url 'core:add_submission' %}" style="padding: 22px; border-radius: 24px; background: var(--ink); color: var(--sun); text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; gap: 4px;">
+                <b style="font-size: 40px; font-weight: 900; line-height: 1.1;">+</b>
+                <span style="font-weight: 700; font-size: 15px;">Орын қосу</span>
+                <span style="font-size: 12px; opacity: 0.85;">Добавить место</span>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
 {% block content %}
 
-    <!-- Главный баннер / Поиск -->
-    <div style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); padding: 40px 24px; border-radius: var(--radius-lg); color: white; margin-bottom: 32px; box-shadow: var(--shadow-md); text-align: center;">
-        <h1 style="font-size: 32px; font-weight: 800; margin: 0 0 10px 0; letter-spacing: -0.5px;">
-            Найдите халяль заведение или намазхану
-        </h1>
-        <p style="font-size: 16px; opacity: 0.9; margin: 0 0 24px 0;">
-            Проверенные места Алматы, соответствующие стандартам ДУМК
-        </p>
-        <!-- Форма поиска -->
-        <form method="get" action="{% url 'core:index' %}" style="max-width: 650px; margin: 0 auto; display: flex; gap: 8px; background: rgba(255,255,255,0.2); padding: 6px; border-radius: 12px; backdrop-filter: blur(8px);">
-            <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Поиск по названию или адресу..."
-                style="flex: 1; min-width: 0; border: none; border-radius: 8px; padding: 12px 16px; font-size: 15px; outline: none; background: #ffffff; color: #111827;">
+    <!-- Блок популярных заведений (Inclusion Tag для Лабы 9) -->
+    <section style="margin-bottom: 40px;">
+        <h2 style="margin: 0 0 16px 0; font-size: 28px; font-weight: 900;">
+            Танымал орындар <span style="font-weight: 600; font-size: 18px; color: var(--text-muted);">· Популярное (Inclusion Tag)</span>
+        </h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
+            {% popular_places count=3 %}
+        </div>
+    </section>
 
-            {% if selected_category %}
-                <input type="hidden" name="category" value="{{ selected_category }}">
-            {% endif %}
-
-            <button type="submit" style="background: #0f172a; color: white; border: none; padding: 0 24px; font-size: 15px; font-weight: 600; border-radius: 8px; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px;">
-                🔍 Найти
-            </button>
-        </form>
-    </div>
-
-    <!-- Фильтр по категориям (Теги/Чипсы) -->
-    <div style="margin-bottom: 28px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-        <span style="font-size: 14px; font-weight: 600; color: var(--text-muted); margin-right: 8px;">Категории:</span>
-
-        <a href="{% url 'core:index' %}{% if query %}?q={{ query }}{% endif %}"
-           class="btn {% if not selected_category %}btn-primary{% else %}btn-secondary{% endif %}"
-           style="border-radius: 20px; padding: 6px 16px; font-size: 13px;">
-            Все места
-        </a>
-
-        {% for cat in categories %}
-            <a href="{% url 'core:index' %}?category={{ cat.id }}{% if query %}&q={{ query }}{% endif %}"
-               class="btn {% if selected_category == cat.id|stringformat:'s' %}btn-primary{% else %}btn-secondary{% endif %}"
-               style="border-radius: 20px; padding: 6px 16px; font-size: 13px;">
-                {{ cat.name }}
+    <!-- Фильтр по категориям и Сортировка (Лекция/ЛЗ 10) -->
+    <div style="margin-bottom: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <a href="{% url 'core:index' %}{% if query %}?q={{ query }}{% endif %}{% if sort_by %}{% if query %}&{% else %}?{% endif %}sort={{ sort_by }}{% endif %}"
+               class="btn {% if not selected_category %}btn-primary{% else %}btn-secondary{% endif %}">
+                Барлығы · Все
             </a>
-        {% endfor %}
+            {% for cat in categories %}
+                <a href="{% url 'core:index' %}?category={{ cat.id }}{% if query %}&q={{ query }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
+                   class="btn {% if selected_category == cat.id|stringformat:'s' %}btn-primary{% else %}btn-secondary{% endif %}">
+                    {{ cat.name }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <form method="get" action="{% url 'core:index' %}" style="display: flex; align-items: center; gap: 10px;">
+            {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+            {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+            <label for="sort-select" style="font-size: 14px; font-weight: 700; color: var(--text-muted); white-space: nowrap;">Сортировка</label>
+            <select id="sort-select" name="sort" onchange="this.form.submit()" style="width: auto; border-radius: 999px; padding: 10px 16px; font-weight: 600; cursor: pointer;">
+                <option value="-id" {% if sort_by == '-id' %}selected{% endif %}>Сначала новые</option>
+                <option value="title" {% if sort_by == 'title' %}selected{% endif %}>По названию (А–Я)</option>
+                <option value="-title" {% if sort_by == '-title' %}selected{% endif %}>По названию (Я–А)</option>
+            </select>
+        </form>
     </div>
 
     <!-- Сетка карточек заведений -->
     {% if places %}
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; margin-bottom: 32px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; margin-bottom: 32px;">
             {% for place in places %}
-                <div class="place-card">
-                    <div>
-                        <!-- Верхушка карточки: категория и рейтинг -->
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                            <span style="background: var(--primary-light); color: var(--primary-hover); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 12px;">
-                                {{ place.category.name }}
+                <article class="place-card" style="gap: 16px;">
+                    <div style="display: flex; gap: 16px; align-items: flex-start;">
+
+                        <!-- Круглая иконка категории -->
+                        {% if 'Мечет' in place.category.name %}
+                            <span style="width: 54px; height: 54px; border-radius: 50%; background: var(--red); flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 3c-3 3-6 4-6 8v9h12v-9c0-4-3-5-6-8zM4 20h16M10 20v-4a2 2 0 0 1 4 0v4"/></svg>
                             </span>
+                        {% elif 'Магазин' in place.category.name %}
+                            <span style="width: 54px; height: 54px; border-radius: 50%; background: var(--ink); flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0"/></svg>
+                            </span>
+                        {% else %}
+                            <span style="width: 54px; height: 54px; border-radius: 50%; background: var(--teal); flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 0-3 2-3 6s1 5 3 5v7"/></svg>
+                            </span>
+                        {% endif %}
 
-                            {% if place.avg_rating %}
-                                <span style="font-size: 13px; font-weight: 700; color: #f59e0b; background: #fffbeb; padding: 2px 8px; border-radius: 8px; border: 1px solid #fde68a;">
-                                    ★ {{ place.avg_rating|floatformat:1 }} <span style="color: var(--text-muted); font-weight: normal; font-size: 11px;">({{ place.review_count }})</span>
-                                </span>
-                            {% else %}
-                                <span style="font-size: 12px; color: var(--text-muted);">Без оценок</span>
-                            {% endif %}
+                        <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <span style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">{{ place.category.name }}</span>
+                                {% if place.avg_rating %}
+                                    <span style="font-size: 13px; font-weight: 800; color: var(--ink); background: #FFF1C2; padding: 3px 10px; border-radius: 999px;">
+                                        ★ {{ place.avg_rating|floatformat:1 }} <span style="font-weight: 500; color: var(--text-muted);">({{ place.review_count }})</span>
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <h3 style="margin: 0; font-size: 19px; font-weight: 800; line-height: 1.3;">
+                                <a href="{% url 'core:place_detail' place.pk %}" style="color: var(--ink); text-decoration: none;">{{ place.title }}</a>
+                            </h3>
+                            <p style="margin: 0; font-size: 14px; color: var(--text-muted);">{{ place.address }}</p>
+                            <p style="margin: 4px 0 0 0; font-size: 14px; line-height: 1.5; color: #4A3726; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{ place.description }}</p>
                         </div>
-
-                        <!-- Название -->
-                        <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 700;">
-                            <a href="{% url 'core:place_detail' place.pk %}" style="color: var(--text-color); text-decoration: none;">
-                                {{ place.title }}
-                            </a>
-                        </h3>
-
-                        <!-- Адрес -->
-                        <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px; display: flex; align-items: center; gap: 4px;">
-                            📍 {{ place.address }}
-                        </div>
-
-                        <!-- Краткое описание -->
-                        <p style="font-size: 14px; color: #334155; line-height: 1.5; margin: 0 0 16px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                            {{ place.description }}
-                        </p>
                     </div>
 
                     <!-- Низ карточки: сертификат и кнопки -->
-                    <div style="border-top: 1px solid var(--border-color); padding-top: 16px; margin-top: 16px; display: flex; flex-direction: column; gap: 12px;">
-                    <!-- Сертификат -->
-                    <div style="display: flex; align-items: center;">
-                        <span style="font-size: 11px; font-weight: 600; color: #047857; background: #ecfdf5; padding: 4px 10px; border-radius: 6px;">
-                            ✅ {{ place.cert_number|truncatechars:25 }}
-                        </span>
+                    <div style="border-top: 2px dashed var(--border-color); padding-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <span style="font-size: 12px; font-weight: 700; color: var(--teal);">✓ {{ place.cert_number|default:"Сертификат ДУМК (ҚМДБ)"|truncatechars:28 }}</span>
+                        <div style="display: flex; gap: 14px; font-size: 14px; font-weight: 800;">
+                            <a href="{% url 'core:place_detail' place.pk %}" style="text-decoration: none;">Толығырақ →</a>
+                            {% if place.map_link %}
+                                <a href="{{ place.map_link }}" target="_blank" rel="noopener" style="color: var(--red); text-decoration: none;">2ГИС ↗</a>
+                            {% else %}
+                                <a href="https://2gis.kz/almaty/search/{{ place.title|urlencode }}" target="_blank" rel="noopener" style="color: var(--red); text-decoration: none;">2ГИС ↗</a>
+                            {% endif %}
+                        </div>
                     </div>
-
-                    <!-- Кнопки действий -->
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                        {% if place.map_link %}
-                            <a href="{{ place.map_link }}" target="_blank" class="btn" style="text-align: center; font-size: 13px; padding: 8px 12px; background: #0284c7; color: white; font-weight: 600; text-decoration: none; border-radius: 8px; transition: background 0.2s;">
-                                🗺️ На карте ↗
-                            </a>
-                        {% else %}
-                            <a href="https://2gis.kz/almaty/search/{{ place.title|urlencode }} {{ place.address|urlencode }}" target="_blank" class="btn" style="text-align: center; font-size: 13px; padding: 8px 12px; background: #0284c7; color: white; font-weight: 600; text-decoration: none; border-radius: 8px; transition: background 0.2s;">
-                                🗺️ В 2ГИС ↗
-                            </a>
-                        {% endif %}
-
-                        <a href="{% url 'core:place_detail' place.pk %}" class="btn btn-secondary" style="text-align: center; font-size: 13px; padding: 8px 12px; border-radius: 8px;">
-                            Подробнее →
-                        </a>
-                    </div>
-                </div>
-                </div>
+                </article>
             {% endfor %}
         </div>
 
         <!-- Блок пагинации -->
         {% if page_obj.has_other_pages %}
-            <div style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 40px; flex-wrap: wrap;">
-
-                <!-- Кнопка «Назад» -->
+            <nav aria-label="Страницы" style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 40px; flex-wrap: wrap;">
                 {% if page_obj.has_previous %}
-                    <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}"
-                       class="btn btn-secondary" style="padding: 8px 16px; font-size: 14px; border-radius: 8px;">
-                        ← Назад
-                    </a>
+                    <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}" class="btn btn-secondary">← Артқа</a>
                 {% endif %}
 
-                <!-- Номера страниц -->
                 {% for num in page_obj.paginator.page_range %}
                     {% if page_obj.number == num %}
-                        <span style="padding: 8px 14px; font-size: 14px; font-weight: 700; background: #0d9488; color: white; border-radius: 8px;">
-                            {{ num }}
-                        </span>
+                        <span class="btn" style="background: var(--sun); color: var(--ink); border-color: var(--ink); min-width: 44px; box-sizing: border-box;">{{ num }}</span>
                     {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                        <a href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}"
-                           class="btn btn-secondary" style="padding: 8px 14px; font-size: 14px; border-radius: 8px;">
-                            {{ num }}
-                        </a>
+                        <a href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}" class="btn btn-secondary" style="min-width: 44px; box-sizing: border-box;">{{ num }}</a>
                     {% endif %}
                 {% endfor %}
 
-                <!-- Кнопка «Вперед» -->
                 {% if page_obj.has_next %}
-                    <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}"
-                       class="btn btn-secondary" style="padding: 8px 16px; font-size: 14px; border-radius: 8px;">
-                        Вперед →
-                    </a>
+                    <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}" class="btn btn-secondary">Алға →</a>
                 {% endif %}
-
-            </div>
+            </nav>
         {% endif %}
 
     {% else %}
         <!-- Блок, если ничего не найдено -->
-        <div style="background: white; padding: 40px; text-align: center; border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
-            <div style="font-size: 36px; margin-bottom: 12px;">🔍</div>
-            <h3 style="margin: 0 0 8px 0; font-size: 18px;">Ничего не найдено</h3>
-            <p style="color: var(--text-muted); font-size: 14px; margin: 0 0 16px 0;">Попробуйте изменить запрос или выбрать другую категорию.</p>
+        <div style="background: #ffffff; padding: 48px 24px; text-align: center; border-radius: var(--radius-lg); border: 2px solid var(--border-color);">
+            <h3 style="margin: 0 0 8px 0; font-size: 22px; font-weight: 900;">Ештеңе табылмады · Ничего не найдено</h3>
+            <p style="color: var(--text-muted); font-size: 15px; margin: 0 0 20px 0;">Попробуйте изменить запрос или выбрать другую категорию.</p>
             <a href="{% url 'core:index' %}" class="btn btn-primary">Сбросить фильтры</a>
         </div>
     {% endif %}
+
+    <!-- JavaScript для демонстрации AJAX (Fetch API) на защите Лабы 9 -->
+    <script>
+    const searchInput = document.getElementById('ajax-search-input');
+    const searchResults = document.getElementById('ajax-search-results');
+
+    if (searchInput && searchResults) {
+        searchInput.addEventListener('input', async () => {
+            const query = searchInput.value.trim();
+
+            if (query.length === 0) {
+                searchResults.style.display = 'none';
+                searchResults.innerHTML = '';
+                return;
+            }
+
+            try {
+                // Асинхронный запрос к серверу без перезагрузки страницы (Fetch API)
+                const response = await fetch(`/api/search/?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+
+                if (data.places && data.places.length > 0) {
+                    searchResults.innerHTML = data.places.map(place => `
+                        <a href="/place/${place.id}/" style="display: block; padding: 12px 18px; border-bottom: 1px solid #F3E2B8; text-decoration: none; color: #2B1A0E;">
+                            <div style="font-weight: 800;">${place.title}</div>
+                            <div style="font-size: 12px; color: #6B5640; display: flex; justify-content: space-between; margin-top: 2px;">
+                                <span>${place.address}</span>
+                                <span style="color: #C8322B; font-weight: 700;">★ ${place.rating}</span>
+                            </div>
+                        </a>
+                    `).join('');
+                    searchResults.style.display = 'block';
+                } else {
+                    searchResults.innerHTML = '<div style="padding: 12px 18px; color: #6B5640; font-size: 14px;">Ештеңе табылмады · Ничего не найдено</div>';
+                    searchResults.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Ошибка AJAX-запроса:', error);
+            }
+        });
+
+        // Скрывать результаты при клике вне поля поиска
+        document.addEventListener('click', (e) => {
+            if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                searchResults.style.display = 'none';
+            }
+        });
+    }
+    </script>
 
 {% endblock %}

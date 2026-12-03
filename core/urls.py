@@ -12,4 +12,6 @@ urlpatterns = [
     path('place/<int:pk>/delete/', views.delete_place, name='delete_place'),
     path('profile/', views.profile_view, name='profile'),
     path('signup/', views.signup, name='signup'),
+    path('import/', views.import_places, name='import_places'),
+    path('import/confirm/', views.import_confirm, name='import_confirm'),
 ]

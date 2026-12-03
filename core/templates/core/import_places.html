@@ -1,0 +1,183 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Импорт заведений из Word / PDF — HalalSpot{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto; padding: 32px 16px;">
+
+    <div style="margin-bottom: 24px;">
+        <a href="{% url 'core:index' %}" style="display: inline-flex; align-items: center; text-decoration: none; color: #059669; font-weight: 500; font-size: 14px;">
+            ← Назад на главную
+        </a>
+    </div>
+
+    {% if preview is None %}
+    <!-- ШАГ 1: загрузка файла -->
+    <div class="import-card">
+        <h1 style="margin: 0 0 8px 0; font-size: 24px; font-weight: 700; color: #111827;">📄 Импорт заведений из файла</h1>
+        <p style="margin: 0 0 24px 0; color: #6b7280; font-size: 14px;">
+            Загрузите документ Word (.docx) или PDF с таблицей заведений. Сайт прочитает файл и покажет,
+            что будет добавлено, — в базу ничего не сохранится, пока вы не подтвердите.
+        </p>
+
+        <form method="post" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 20px;">
+            {% csrf_token %}
+
+            {% for error in form.non_field_errors %}
+                <p class="import-error">{{ error }}</p>
+            {% endfor %}
+
+            {% for field in form %}
+                <div>
+                    <div style="font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">
+                        {{ field.label_tag }}
+                        {% if field.field.required %}<span style="color: #ef4444;">*</span>{% endif %}
+                    </div>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <p style="margin: 4px 0 0 0; font-size: 12px; color: #9ca3af;">{{ field.help_text }}</p>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <p class="import-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <div style="padding-top: 12px; border-top: 1px solid #f3f4f6; display: flex; justify-content: flex-end;">
+                <button type="submit" class="import-btn-primary">Прочитать файл</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Подсказка по формату файла -->
+    <div class="import-card" style="margin-top: 20px;">
+        <h2 style="margin: 0 0 12px 0; font-size: 17px; font-weight: 700; color: #111827;">Как оформить файл</h2>
+        <p style="margin: 0 0 12px 0; color: #4b5563; font-size: 14px;">
+            В файле должна быть таблица. Первая строка — заголовки столбцов, порядок столбцов любой.
+            Обязательны только <b>Название</b> и <b>Адрес</b>.
+        </p>
+        <div style="overflow-x: auto;">
+            <table class="import-table">
+                <thead>
+                    <tr>
+                        <th>Название*</th><th>Категория</th><th>Адрес*</th><th>Телефон</th>
+                        <th>Описание</th><th>Сертификат</th><th>Ссылка на карту</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Rumi</td><td>Рестораны и кафе</td><td>пр. Абылай хана, 92А</td><td>+7 727 272 55 55</td>
+                        <td>Узбекская кухня</td><td>Сертификат ДУМК №123</td><td>https://2gis.kz/...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p style="margin: 12px 0 0 0; color: #6b7280; font-size: 13px;">
+            Категорию можно писать коротко: «Кафе», «Мечеть», «Магазин» — сайт сам подберёт подходящую.
+            Сканы (PDF-картинки) и старый формат .doc не поддерживаются.
+        </p>
+    </div>
+
+    {% else %}
+    <!-- ШАГ 2: предпросмотр -->
+    <div class="import-card">
+        <h1 style="margin: 0 0 8px 0; font-size: 22px; font-weight: 700; color: #111827;">Предпросмотр импорта</h1>
+        <p style="margin: 0 0 20px 0; color: #6b7280; font-size: 14px;">Файл: <b>{{ filename }}</b></p>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
+            <span class="import-badge badge-ok">✓ Будет добавлено: {{ count_ok }}</span>
+            <span class="import-badge badge-duplicate">⟳ Уже есть: {{ count_duplicate }}</span>
+            <span class="import-badge badge-error">✗ С ошибками: {{ count_error }}</span>
+        </div>
+
+        <div style="overflow-x: auto;">
+            <table class="import-table">
+                <thead>
+                    <tr>
+                        <th>Строка</th><th>Статус</th><th>Название</th><th>Категория</th>
+                        <th>Адрес</th><th>Телефон</th><th>Сертификат</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in preview %}
+                    <tr class="row-{{ item.status }}">
+                        <td>{{ item.line }}</td>
+                        <td>
+                            {% if item.status == 'ok' %}<span style="color: #059669; font-weight: 600;">✓ Новое</span>
+                            {% elif item.status == 'duplicate' %}<span style="color: #b45309; font-weight: 600;">⟳ Пропуск</span>
+                            {% else %}<span style="color: #dc2626; font-weight: 600;">✗ Ошибка</span>{% endif %}
+                            {% if item.problem %}<div style="font-size: 12px; color: #6b7280;">{{ item.problem }}</div>{% endif %}
+                        </td>
+                        <td>{{ item.title|default:"—" }}</td>
+                        <td>{{ item.category_name|default:"—" }}</td>
+                        <td>{{ item.address|default:"—" }}</td>
+                        <td>{{ item.phone|default:"—" }}</td>
+                        <td>{{ item.cert_number|default:"—" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <form method="post" action="{% url 'core:import_confirm' %}" style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #f3f4f6; display: flex; justify-content: flex-end; gap: 12px;">
+            {% csrf_token %}
+            <button type="submit" name="action" value="cancel" class="import-btn-secondary">Отмена</button>
+            {% if count_ok %}
+                <button type="submit" name="action" value="confirm" class="import-btn-primary">Добавить {{ count_ok }} в каталог</button>
+            {% else %}
+                <a href="{% url 'core:import_places' %}" class="import-btn-primary" style="text-decoration: none;">Загрузить другой файл</a>
+            {% endif %}
+        </form>
+    </div>
+    {% endif %}
+
+</div>
+
+<style>
+    .import-card {
+        background: white;
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+        padding: 32px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .import-card input[type="file"],
+    .import-card select {
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        font-size: 14px;
+        box-sizing: border-box;
+        background: white;
+    }
+    .import-card select:focus,
+    .import-card input:focus {
+        outline: none;
+        border-color: #059669;
+        box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+    }
+    .import-error { margin: 4px 0 0 0; font-size: 12px; color: #dc2626; }
+    .import-btn-primary {
+        padding: 10px 24px; background-color: #059669; color: white; border: none;
+        border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer;
+    }
+    .import-btn-primary:hover { background-color: #047857; }
+    .import-btn-secondary {
+        padding: 10px 20px; border-radius: 10px; border: 1px solid #d1d5db; background: white;
+        color: #374151; font-size: 14px; font-weight: 500; cursor: pointer;
+    }
+    .import-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .import-table th {
+        text-align: left; background: #f9fafb; color: #374151; font-weight: 600;
+        padding: 10px 12px; border-bottom: 1px solid #e5e7eb; white-space: nowrap;
+    }
+    .import-table td { padding: 10px 12px; border-bottom: 1px solid #f3f4f6; color: #374151; vertical-align: top; }
+    .row-error { background: #fef2f2; }
+    .row-duplicate { background: #fffbeb; }
+    .import-badge { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    .badge-ok { background: #ecfdf5; color: #047857; }
+    .badge-duplicate { background: #fffbeb; color: #b45309; }
+    .badge-error { background: #fef2f2; color: #b91c1c; }
+</style>
+{% endblock %}

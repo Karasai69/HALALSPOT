@@ -1,8 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-from .models import HalalPlace
-from .models import Review
+from .models import Category, HalalPlace, Review
 
 class HalalPlaceForm(forms.ModelForm):
     class Meta:
@@ -66,3 +65,32 @@ class ReviewForm(forms.ModelForm):
             'rating': 'Ваша оценка',
             'comment': 'Комментарий',
         }
+
+
+# Форма загрузки Word / PDF файла со списком заведений
+class ImportPlacesForm(forms.Form):
+    MAX_SIZE_MB = 5
+
+    file = forms.FileField(
+        label='Файл со списком заведений',
+        help_text='Формат .docx (Word) или .pdf, до 5 МБ.',
+        widget=forms.ClearableFileInput(attrs={'accept': '.docx,.pdf'}),
+    )
+    default_category = forms.ModelChoiceField(
+        queryset=Category.objects.all(),
+        required=False,
+        label='Категория по умолчанию',
+        empty_label='— не выбрано —',
+        help_text='Используется для строк, где категория не указана или не найдена.',
+    )
+
+    def clean_file(self):
+        uploaded = self.cleaned_data['file']
+        name = uploaded.name.lower()
+        if name.endswith('.doc'):
+            raise forms.ValidationError('Старый формат .doc не поддерживается. Пересохраните файл в Word как .docx.')
+        if not (name.endswith('.docx') or name.endswith('.pdf')):
+            raise forms.ValidationError('Можно загрузить только файл .docx или .pdf.')
+        if uploaded.size > self.MAX_SIZE_MB * 1024 * 1024:
+            raise forms.ValidationError(f'Файл слишком большой. Максимум {self.MAX_SIZE_MB} МБ.')
+        return uploaded

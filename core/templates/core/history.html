@@ -1,0 +1,20 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>История просмотренных заведений (Данные из Сессии)</h2>
+    
+    {% if places %}
+        <ul class="list-group mt-3">
+            {% for place in places %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ place.title }} - {{ place.category.name }}
+                   <a href="{% url 'core:place_detail' place.id %}" class="btn btn-sm btn-outline-primary">Открыть</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-muted mt-3">Вы еще ничего не просматривали в этой сессии.</p>
+    {% endif %}
+</div>
+{% endblock %}

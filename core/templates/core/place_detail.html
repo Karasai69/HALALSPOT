@@ -3,103 +3,129 @@
 {% block title %}{{ place.title }} — HalalSpot{% endblock %}
 
 {% block content %}
-<div style="max-width: 900px; margin: 0 auto; padding: 32px 16px;">
+<div style="max-width: 900px; margin: 0 auto;">
 
     <!-- Навигация назад -->
-    <div style="margin-bottom: 24px;">
-        <a href="{% url 'core:index' %}" style="display: inline-flex; align-items: center; text-decoration: none; color: #059669; font-weight: 500; font-size: 14px;">
-            <svg style="width: 16px; height: 16px; margin-right: 6px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-            </svg>
-            ← Назад к списку
-        </a>
+    <div style="margin-bottom: 20px;">
+        <a href="{% url 'core:index' %}" style="text-decoration: none; font-weight: 800; font-size: 14px;">← Артқа · Назад к списку</a>
     </div>
 
     <!-- Основной блок заведения -->
-    <div style="background: white; border-radius: 16px; border: 1px solid #e5e7eb; overflow: hidden; margin-bottom: 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+    <div style="background: #ffffff; border-radius: 28px; border: 2px solid var(--border-color); overflow: hidden; margin-bottom: 28px;">
 
         <!-- Шапка заведения -->
-        <div style="padding: 24px; border-bottom: 1px solid #f3f4f6; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-            <div>
-                <span style="display: inline-block; padding: 4px 12px; font-size: 12px; font-weight: 600; color: #047857; background-color: #ecfdf5; border-radius: 9999px; margin-bottom: 8px;">
-                    {{ place.category.name }}
-                </span>
-                <h1 style="margin: 0; font-size: 28px; font-weight: 700; color: #111827;">{{ place.title }}</h1>
+        <div style="padding: 28px; background: var(--sun); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+            <div style="display: flex; align-items: center; gap: 18px; min-width: 0;">
+                <!-- Круглая иконка категории -->
+                {% if 'Мечет' in place.category.name %}
+                    <span style="width: 64px; height: 64px; border-radius: 50%; background: var(--red); flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 3c-3 3-6 4-6 8v9h12v-9c0-4-3-5-6-8zM4 20h16M10 20v-4a2 2 0 0 1 4 0v4"/></svg>
+                    </span>
+                {% elif 'Магазин' in place.category.name %}
+                    <span style="width: 64px; height: 64px; border-radius: 50%; background: var(--ink); flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0"/></svg>
+                    </span>
+                {% else %}
+                    <span style="width: 64px; height: 64px; border-radius: 50%; background: var(--teal); flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 0-3 2-3 6s1 5 3 5v7"/></svg>
+                    </span>
+                {% endif %}
+                <div style="min-width: 0;">
+                    <span style="font-size: 12px; font-weight: 800; color: var(--ink); text-transform: uppercase; letter-spacing: 1px;">{{ place.category.name }}</span>
+                    <h1 style="margin: 4px 0 0 0; font-size: 34px; line-height: 1.1; font-weight: 900; letter-spacing: -0.5px; color: var(--ink);">{{ place.title }}</h1>
+                </div>
             </div>
 
             <!-- Кнопка «Избранное» -->
             {% if user.is_authenticated %}
                 <form action="{% url 'core:toggle_bookmark' place.pk %}" method="post" style="margin: 0;">
                     {% csrf_token %}
-                    <button type="submit" style="display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid #d1d5db; background: white; color: #374151;">
-                        {% if is_bookmarked %}
-                            ★ В избранном
-                        {% else %}
-                            ☆ В избранное
-                        {% endif %}
-                    </button>
+                    {% if is_bookmarked %}
+                        <button type="submit" class="btn btn-primary">★ В избранном</button>
+                    {% else %}
+                        <button type="submit" class="btn btn-secondary">☆ В избранное</button>
+                    {% endif %}
                 </form>
             {% endif %}
         </div>
 
         <!-- Информация и детали -->
-        <div style="padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; background-color: #f9fafb;">
+        <div style="padding: 24px 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; border-bottom: 2px dashed var(--border-color);">
             <div>
-                <span style="font-size: 11px; font-weight: 600; color: #9ca3af; text-transform: uppercase;">Адрес</span>
-                <p style="margin: 4px 0 0 0; color: #1f2937; font-weight: 500; font-size: 15px;">📍 {{ place.address }}</p>
+                <span style="font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Мекенжай · Адрес</span>
+                <p style="margin: 6px 0 0 0; font-weight: 600; font-size: 15px;">{{ place.address }}</p>
             </div>
-
             <div>
-                <span style="font-size: 11px; font-weight: 600; color: #9ca3af; text-transform: uppercase;">Контакты</span>
-                <p style="margin: 4px 0 0 0; color: #1f2937; font-weight: 500; font-size: 15px;">📞 {{ place.phone|default:"Не указан" }}</p>
+                <span style="font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Байланыс · Контакты</span>
+                <p style="margin: 6px 0 0 0; font-weight: 600; font-size: 15px;">{{ place.phone|default:"Не указан" }}</p>
             </div>
-
             <div>
-                <span style="font-size: 11px; font-weight: 600; color: #9ca3af; text-transform: uppercase;">Рейтинг</span>
-                <p style="margin: 4px 0 0 0; color: #f59e0b; font-weight: 700; font-size: 16px;">⭐ {{ place.rating|default:"0.0" }}</p>
+                <span style="font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Рейтинг</span>
+                <p style="margin: 6px 0 0 0; font-weight: 900; font-size: 18px;">
+                    {% if avg_rating %}
+                        <span style="color: var(--red);">★ {{ avg_rating|floatformat:1 }}</span>
+                        <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">· отзывов: {{ reviews|length }}</span>
+                    {% else %}
+                        <span style="font-size: 15px; font-weight: 600; color: var(--text-muted);">Пока нет оценок</span>
+                    {% endif %}
+                </p>
             </div>
         </div>
 
         <!-- Описание -->
         {% if place.description %}
-        <div style="padding: 24px; border-top: 1px solid #f3f4f6;">
-            <h3 style="margin: 0 0 8px 0; font-size: 18px; color: #111827;">О заведении</h3>
-            <p style="margin: 0; color: #4b5563; line-height: 1.6;">{{ place.description }}</p>
+        <div style="padding: 24px 28px 8px;">
+            <h2 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 900;">О заведении</h2>
+            <p style="margin: 0; color: #4A3726; line-height: 1.65; font-size: 15px;">{{ place.description }}</p>
         </div>
         {% endif %}
 
+        <!-- Сертификат и карта -->
+        <div style="padding: 20px 28px 28px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;">
+            <span style="font-size: 13px; font-weight: 800; color: var(--teal); background: var(--primary-light); padding: 8px 14px; border-radius: 999px;">
+                ✓ {{ place.cert_number|default:"Сертификат ДУМК (ҚМДБ)" }}
+            </span>
+            {% if place.map_link %}
+                <a href="{{ place.map_link }}" target="_blank" rel="noopener" class="btn btn-red">Маршрут в 2ГИС ↗</a>
+            {% else %}
+                <a href="https://2gis.kz/almaty/search/{{ place.title|urlencode }}" target="_blank" rel="noopener" class="btn btn-red">Маршрут в 2ГИС ↗</a>
+            {% endif %}
+        </div>
     </div>
 
     <!-- Блок отзывов -->
-    <div style="background: white; border-radius: 16px; border: 1px solid #e5e7eb; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-        <h3 style="margin: 0 0 20px 0; font-size: 20px; color: #111827;">Отзывы посетителей</h3>
+    <div style="background: #ffffff; border-radius: 28px; border: 2px solid var(--border-color); padding: 28px;">
+        <h2 style="margin: 0 0 20px 0; font-size: 26px; font-weight: 900;">Пікірлер <span style="font-weight: 600; font-size: 17px; color: var(--text-muted);">· Отзывы посетителей</span></h2>
 
         {% if reviews %}
-            <div style="margin-bottom: 24px;">
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
                 {% for review in reviews %}
-                    <div style="padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid #f3f4f6;">
-                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                            <strong style="color: #111827;">{{ review.user.username }}</strong>
-                            <span style="font-size: 12px; color: #9ca3af;">{{ review.created_at|date:"d.m.Y" }}</span>
+                    <div style="display: flex; gap: 14px; padding: 16px; border-radius: 20px; background: var(--cream);">
+                        <span style="width: 44px; height: 44px; border-radius: 50%; background: var(--teal); color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; flex-shrink: 0; text-transform: uppercase;">{{ review.user.username|first }}</span>
+                        <div style="min-width: 0; flex: 1;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <strong style="font-weight: 800;">{{ review.user.username }}</strong>
+                                <span style="font-size: 12px; color: var(--text-muted);">{{ review.created_at|date:"d.m.Y" }}</span>
+                            </div>
+                            <div style="color: var(--red); font-weight: 800; font-size: 14px; margin: 2px 0 6px;">★ {{ review.rating }} / 5</div>
+                            <p style="margin: 0; color: #4A3726; font-size: 14px; line-height: 1.55;">{{ review.comment }}</p>
                         </div>
-                        <div style="color: #f59e0b; margin-bottom: 6px;">Оценка: {{ review.rating }}/5 ⭐</div>
-                        <p style="margin: 0; color: #4b5563; font-size: 14px;">{{ review.comment }}</p>
                     </div>
                 {% endfor %}
             </div>
         {% else %}
-            <p style="color: #6b7280; font-size: 14px; margin-bottom: 24px;">Пока нет отзывов. Станьте первым!</p>
+            <p style="color: var(--text-muted); font-size: 15px; margin: 0 0 24px 0;">Пока нет отзывов. Станьте первым!</p>
         {% endif %}
 
         <!-- Форма отзыва -->
         {% if user.is_authenticated %}
-            <div style="border-top: 1px solid #f3f4f6; padding-top: 20px;">
-                <h4 style="margin: 0 0 12px 0; font-size: 16px; color: #111827;">Оставить отзыв</h4>
-                <form method="post" style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="border-top: 2px dashed var(--border-color); padding-top: 22px;">
+                <h3 style="margin: 0 0 14px 0; font-size: 18px; font-weight: 900;">Оставить отзыв</h3>
+                <form method="post" style="display: flex; flex-direction: column; gap: 14px;">
                     {% csrf_token %}
                     <div>
-                        <label style="display: block; font-size: 12px; color: #374151; margin-bottom: 4px;">Оценка</label>
-                        <select name="rating" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #d1d5db; width: 100%; max-width: 200px;">
+                        <label for="review-rating" style="display: block; font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Оценка</label>
+                        <select id="review-rating" name="rating" style="max-width: 220px;">
                             <option value="5">5 — Отлично</option>
                             <option value="4">4 — Хорошо</option>
                             <option value="3">3 — Нормально</option>
@@ -108,14 +134,16 @@
                         </select>
                     </div>
                     <div>
-                        <label style="display: block; font-size: 12px; color: #374151; margin-bottom: 4px;">Ваш комментарий</label>
-                        <textarea name="comment" rows="3" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #d1d5db; width: 100%; box-sizing: border-box;" placeholder="Напишите ваш отзыв..."></textarea>
+                        <label for="review-comment" style="display: block; font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Ваш комментарий</label>
+                        <textarea id="review-comment" name="comment" rows="3" placeholder="Напишите ваш отзыв..."></textarea>
                     </div>
-                    <button type="submit" style="align-self: flex-start; padding: 10px 20px; background-color: #059669; color: white; border: none; border-radius: 10px; font-weight: 500; cursor: pointer;">
-                        Отправить отзыв
-                    </button>
+                    <button type="submit" class="btn btn-red" style="align-self: flex-start; padding: 12px 26px;">Отправить отзыв</button>
                 </form>
             </div>
+        {% else %}
+            <p style="border-top: 2px dashed var(--border-color); padding-top: 20px; margin: 0; font-size: 15px; color: var(--text-muted);">
+                <a href="{% url 'login' %}" style="font-weight: 800;">Войдите</a>, чтобы оставить отзыв.
+            </p>
         {% endif %}
     </div>
 

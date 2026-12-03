@@ -18,3 +18,6 @@ db.sqlite3
 # Среда разработки и медиа
 .env
 media/
+# Резервные копии
+_backup_design/
+db_backup_*.sqlite3
