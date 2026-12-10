@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🕌 HalalSpot
+<img src="docs/logo.svg" alt="Логотип HalalSpot" width="96">
+
+# HalalSpot
 
 **Каталог халяль-заведений Алматы**
 
