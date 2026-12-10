@@ -1,20 +1,24 @@
 {% extends 'core/base.html' %}
 
+{% block title %}История просмотров — HalalSpot{% endblock %}
+
 {% block content %}
-<div class="container mt-4">
-    <h2>История просмотренных заведений (Данные из Сессии)</h2>
-    
-    {% if places %}
-        <ul class="list-group mt-3">
-            {% for place in places %}
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                    {{ place.title }} - {{ place.category.name }}
-                   <a href="{% url 'core:place_detail' place.id %}" class="btn btn-sm btn-outline-primary">Открыть</a>
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p class="text-muted mt-3">Вы еще ничего не просматривали в этой сессии.</p>
-    {% endif %}
+<div style="max-width: 760px; margin: 0 auto;">
+    <div class="hs-card">
+        <h1 class="hs-title">Тарих <span class="hs-sub">· История просмотров (данные из сессии)</span></h1>
+
+        {% if places %}
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px;">
+                {% for place in places %}
+                    <a href="{% url 'core:place_detail' place.id %}" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 18px; background: var(--cream); color: var(--ink); text-decoration: none;">
+                        <span><b style="font-weight: 800;">{{ place.title }}</b> <span style="color: var(--text-muted); font-size: 13px;">· {{ place.category.name }}</span></span>
+                        <span style="font-weight: 800; color: var(--teal); white-space: nowrap;">Открыть →</span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color: var(--text-muted); font-size: 15px; margin: 16px 0 0;">Вы ещё ничего не просматривали в этой сессии.</p>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}

@@ -3,13 +3,39 @@
 {% block title %}Редактирование: {{ place.title }} — HalalSpot{% endblock %}
 
 {% block content %}
-    <h1>Редактировать заведение</h1>
+<div style="max-width: 680px; margin: 0 auto;">
 
-    <form method="POST">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <br>
-        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
-        <a href="{% url 'core:place_detail' place.pk %}" class="btn btn-secondary">Отмена</a>
-    </form>
+    <a href="{% url 'core:place_detail' place.pk %}" class="hs-back">← Артқа · Назад к заведению</a>
+
+    <div class="hs-card" style="padding: 0; overflow: hidden;">
+        <div style="background: var(--sun); padding: 26px 28px;">
+            <h1 class="hs-title">Өңдеу <span class="hs-sub">· Редактировать заведение</span></h1>
+            <p style="margin: 0; font-size: 14px; font-weight: 600; color: var(--ink);">{{ place.title }}</p>
+        </div>
+
+        <form method="post" class="hs-form" style="padding: 28px; display: flex; flex-direction: column; gap: 18px;">
+            {% csrf_token %}
+
+            {% for error in form.non_field_errors %}
+                <p class="hs-error">{{ error }}</p>
+            {% endfor %}
+
+            {% for field in form %}
+                <div>
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}{% if field.field.required %} <span style="color: var(--red);">*</span>{% endif %}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}<p class="hs-help">{{ field.help_text }}</p>{% endif %}
+                    {% for error in field.errors %}<p class="hs-error">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+
+            <div style="padding-top: 18px; border-top: 2px dashed var(--border-color); display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+                <a href="{% url 'core:place_detail' place.pk %}" class="btn btn-secondary">Отмена</a>
+                <button type="submit" class="btn btn-red" style="padding: 10px 28px;">Сохранить изменения</button>
+            </div>
+        </form>
+    </div>
+</div>
 {% endblock %}

@@ -3,33 +3,33 @@
 {% block title %}Вход — HalalSpot{% endblock %}
 
 {% block content %}
-    <div style="max-width: 400px; margin: 40px auto; background: var(--card-bg); padding: 32px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
-        <h2 style="margin-top: 0; margin-bottom: 24px; font-size: 24px; text-align: center;">Войти в аккаунт</h2>
+<div class="hs-card" style="max-width: 420px; margin: 16px auto;">
+    <h1 class="hs-title" style="text-align: center;">Кіру <span class="hs-sub">· Вход</span></h1>
 
-        <form method="post">
-            {% csrf_token %}
+    <form method="post" class="hs-form" style="margin-top: 22px; display: flex; flex-direction: column; gap: 16px;">
+        {% csrf_token %}
 
-            {% if form.errors %}
-                <div style="background-color: #fef2f2; color: #991b1b; padding: 10px 14px; border-radius: 8px; font-size: 14px; margin-bottom: 16px;">
-                    Неверное имя пользователя или пароль.
-                </div>
-            {% endif %}
-
-            <div style="margin-bottom: 16px;">
-                <label style="margin-top: 0;">Имя пользователя:</label>
-                <input type="text" name="username" placeholder="Введите ваш логин" required autofocus>
+        {% if form.errors %}
+            <div style="background: #FDECEA; color: #A82822; padding: 12px 16px; border-radius: 14px; font-size: 14px; font-weight: 600; border: 2px solid #F5C2BE;">
+                Неверное имя пользователя или пароль.
             </div>
+        {% endif %}
 
-            <div style="margin-bottom: 24px;">
-                <label style="margin-top: 0;">Пароль:</label>
-                <input type="password" name="password" placeholder="Введите ваш пароль" required>
-            </div>
+        <div>
+            <label for="id_username">Имя пользователя</label>
+            <input type="text" id="id_username" name="username" placeholder="Введите ваш логин" required autofocus>
+        </div>
 
-            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 15px;">Войти</button>
-        </form>
+        <div>
+            <label for="id_password">Пароль</label>
+            <input type="password" id="id_password" name="password" placeholder="Введите ваш пароль" required>
+        </div>
 
-        <p style="margin-top: 24px; font-size: 14px; text-align: center; color: var(--text-muted); margin-bottom: 0;">
-            Нет аккаунта? <a href="{% url 'core:signup' %}" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">Зарегистрироваться</a>
-        </p>
-    </div>
+        <button type="submit" class="btn btn-red" style="width: 100%; padding: 13px; font-size: 15px;">Кіру · Войти</button>
+    </form>
+
+    <p style="margin: 22px 0 0; font-size: 14px; text-align: center; color: var(--text-muted);">
+        Нет аккаунта? <a href="{% url 'core:signup' %}" style="font-weight: 800; text-decoration: none;">Тіркелу · Регистрация</a>
+    </p>
+</div>
 {% endblock %}

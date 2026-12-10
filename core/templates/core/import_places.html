@@ -3,10 +3,10 @@
 {% block title %}Импорт заведений из Word / PDF — HalalSpot{% endblock %}
 
 {% block content %}
-<div style="max-width: 900px; margin: 0 auto; padding: 32px 16px;">
+<div style="max-width: 900px; margin: 0 auto;">
 
     <div style="margin-bottom: 24px;">
-        <a href="{% url 'core:index' %}" style="display: inline-flex; align-items: center; text-decoration: none; color: #059669; font-weight: 500; font-size: 14px;">
+        <a href="{% url 'core:index' %}" style="display: inline-flex; align-items: center; text-decoration: none; color: #0B7F8A; font-weight: 500; font-size: 14px;">
             ← Назад на главную
         </a>
     </div>
@@ -14,8 +14,8 @@
     {% if preview is None %}
     <!-- ШАГ 1: загрузка файла -->
     <div class="import-card">
-        <h1 style="margin: 0 0 8px 0; font-size: 24px; font-weight: 700; color: #111827;">📄 Импорт заведений из файла</h1>
-        <p style="margin: 0 0 24px 0; color: #6b7280; font-size: 14px;">
+        <h1 style="margin: 0 0 8px 0; font-size: 24px; font-weight: 900; color: #2B1A0E;">Импорт заведений из файла</h1>
+        <p style="margin: 0 0 24px 0; color: #6B5640; font-size: 14px;">
             Загрузите документ Word (.docx) или PDF с таблицей заведений. Сайт прочитает файл и покажет,
             что будет добавлено, — в базу ничего не сохранится, пока вы не подтвердите.
         </p>
@@ -35,7 +35,7 @@
                     </div>
                     {{ field }}
                     {% if field.help_text %}
-                        <p style="margin: 4px 0 0 0; font-size: 12px; color: #9ca3af;">{{ field.help_text }}</p>
+                        <p style="margin: 4px 0 0 0; font-size: 12px; color: #6B5640;">{{ field.help_text }}</p>
                     {% endif %}
                     {% for error in field.errors %}
                         <p class="import-error">{{ error }}</p>
@@ -51,7 +51,7 @@
 
     <!-- Подсказка по формату файла -->
     <div class="import-card" style="margin-top: 20px;">
-        <h2 style="margin: 0 0 12px 0; font-size: 17px; font-weight: 700; color: #111827;">Как оформить файл</h2>
+        <h2 style="margin: 0 0 12px 0; font-size: 17px; font-weight: 900; color: #2B1A0E;">Как оформить файл</h2>
         <p style="margin: 0 0 12px 0; color: #4b5563; font-size: 14px;">
             В файле должна быть таблица. Первая строка — заголовки столбцов, порядок столбцов любой.
             Обязательны только <b>Название</b> и <b>Адрес</b>.
@@ -72,7 +72,7 @@
                 </tbody>
             </table>
         </div>
-        <p style="margin: 12px 0 0 0; color: #6b7280; font-size: 13px;">
+        <p style="margin: 12px 0 0 0; color: #6B5640; font-size: 13px;">
             Категорию можно писать коротко: «Кафе», «Мечеть», «Магазин» — сайт сам подберёт подходящую.
             Сканы (PDF-картинки) и старый формат .doc не поддерживаются.
         </p>
@@ -81,8 +81,8 @@
     {% else %}
     <!-- ШАГ 2: предпросмотр -->
     <div class="import-card">
-        <h1 style="margin: 0 0 8px 0; font-size: 22px; font-weight: 700; color: #111827;">Предпросмотр импорта</h1>
-        <p style="margin: 0 0 20px 0; color: #6b7280; font-size: 14px;">Файл: <b>{{ filename }}</b></p>
+        <h1 style="margin: 0 0 8px 0; font-size: 22px; font-weight: 900; color: #2B1A0E;">Предпросмотр импорта</h1>
+        <p style="margin: 0 0 20px 0; color: #6B5640; font-size: 14px;">Файл: <b>{{ filename }}</b></p>
 
         <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
             <span class="import-badge badge-ok">✓ Будет добавлено: {{ count_ok }}</span>
@@ -103,10 +103,10 @@
                     <tr class="row-{{ item.status }}">
                         <td>{{ item.line }}</td>
                         <td>
-                            {% if item.status == 'ok' %}<span style="color: #059669; font-weight: 600;">✓ Новое</span>
+                            {% if item.status == 'ok' %}<span style="color: #0B7F8A; font-weight: 600;">✓ Новое</span>
                             {% elif item.status == 'duplicate' %}<span style="color: #b45309; font-weight: 600;">⟳ Пропуск</span>
                             {% else %}<span style="color: #dc2626; font-weight: 600;">✗ Ошибка</span>{% endif %}
-                            {% if item.problem %}<div style="font-size: 12px; color: #6b7280;">{{ item.problem }}</div>{% endif %}
+                            {% if item.problem %}<div style="font-size: 12px; color: #6B5640;">{{ item.problem }}</div>{% endif %}
                         </td>
                         <td>{{ item.title|default:"—" }}</td>
                         <td>{{ item.category_name|default:"—" }}</td>
@@ -136,8 +136,8 @@
 <style>
     .import-card {
         background: white;
-        border-radius: 16px;
-        border: 1px solid #e5e7eb;
+        border-radius: 28px;
+        border: 2px solid var(--border-color);
         padding: 32px;
         box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
@@ -154,29 +154,29 @@
     .import-card select:focus,
     .import-card input:focus {
         outline: none;
-        border-color: #059669;
-        box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+        border-color: #0B7F8A;
+        box-shadow: 0 0 0 3px rgba(11, 127, 138, 0.18);
     }
     .import-error { margin: 4px 0 0 0; font-size: 12px; color: #dc2626; }
     .import-btn-primary {
-        padding: 10px 24px; background-color: #059669; color: white; border: none;
-        border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer;
+        padding: 10px 24px; background-color: #C8322B; color: white; border: none;
+        border-radius: 999px; font-size: 14px; font-weight: 500; cursor: pointer;
     }
-    .import-btn-primary:hover { background-color: #047857; }
+    .import-btn-primary:hover { background-color: #A82822; }
     .import-btn-secondary {
-        padding: 10px 20px; border-radius: 10px; border: 1px solid #d1d5db; background: white;
+        padding: 10px 20px; border-radius: 999px; border: 2px solid #2B1A0E; background: white;
         color: #374151; font-size: 14px; font-weight: 500; cursor: pointer;
     }
     .import-table { width: 100%; border-collapse: collapse; font-size: 13px; }
     .import-table th {
-        text-align: left; background: #f9fafb; color: #374151; font-weight: 600;
+        text-align: left; background: #FFF8E6; color: #2B1A0E; font-weight: 700;
         padding: 10px 12px; border-bottom: 1px solid #e5e7eb; white-space: nowrap;
     }
     .import-table td { padding: 10px 12px; border-bottom: 1px solid #f3f4f6; color: #374151; vertical-align: top; }
     .row-error { background: #fef2f2; }
     .row-duplicate { background: #fffbeb; }
     .import-badge { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
-    .badge-ok { background: #ecfdf5; color: #047857; }
+    .badge-ok { background: #E3F3F4; color: #08646D; }
     .badge-duplicate { background: #fffbeb; color: #b45309; }
     .badge-error { background: #fef2f2; color: #b91c1c; }
 </style>

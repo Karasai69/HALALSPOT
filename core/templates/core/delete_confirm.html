@@ -3,15 +3,22 @@
 {% block title %}Удаление: {{ place.title }} — HalalSpot{% endblock %}
 
 {% block content %}
-    <h1>Удаление заведения</h1>
-    
-    <div style="background: #f8d7da; color: #842029; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #f5c2c7;">
-        Вы уверены, что хотите навсегда удалить заведение <strong>«{{ place.title }}»</strong>? Это действие невозможно отменить.
-    </div>
+<div style="max-width: 560px; margin: 0 auto;">
 
-    <form method="POST">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-danger">Да, удалить</button>
-        <a href="{% url 'core:place_detail' place.pk %}" class="btn btn-secondary">Отмена</a>
-    </form>
+    <a href="{% url 'core:place_detail' place.pk %}" class="hs-back">← Артқа · Назад к заведению</a>
+
+    <div class="hs-card">
+        <h1 class="hs-title">Жою <span class="hs-sub">· Удаление заведения</span></h1>
+
+        <div style="background: #FDECEA; color: #A82822; padding: 16px 18px; border-radius: 18px; margin: 16px 0 24px; border: 2px solid #F5C2BE; font-size: 15px; line-height: 1.55;">
+            Вы уверены, что хотите навсегда удалить заведение <strong>«{{ place.title }}»</strong>? Это действие невозможно отменить.
+        </div>
+
+        <form method="post" style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+            {% csrf_token %}
+            <a href="{% url 'core:place_detail' place.pk %}" class="btn btn-secondary">Отмена</a>
+            <button type="submit" class="btn btn-red">Да, удалить</button>
+        </form>
+    </div>
+</div>
 {% endblock %}
